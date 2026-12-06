@@ -208,7 +208,7 @@ ImageData readImageDataStb(std::unique_ptr<Read>&& stream) {
 	if(!data) {
 		std::string err = "STB could not load image: ";
 		err += stbi_failure_reason();
-		dlg_warn("{}", err);
+		dlg_warn("{} (hdr: {})", err, hdr);
 		return ret;
 	}
 

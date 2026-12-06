@@ -24,12 +24,24 @@ dep_zlib = dependency('zlib',
 	default_options: ['werror=false'],
 )
 
+deps = [
+	dep_dlg,
+	dep_nytl,
+	dep_zlib,
+]
+
+# for ktx2 compression
+dep_zstd = dependency('libzstd', required: false)
+if dep_zstd.found()
+	deps += dep_zstd
+endif
+
 dep_png = disabler()
 if opt_png
 	dep_png = dependency('libpng',
-	fallback: ['png', 'png_dep'],
-	default_options: ['werror=false'],
-	required: false)
+		fallback: ['png', 'png_dep'],
+		default_options: ['werror=false'],
+		required: false)
 endif
 
 dep_turbojpeg = dependency('libturbojpeg', required: false)
@@ -40,17 +52,13 @@ with_exr = true
 
 cd = configuration_data()
 cd.set('IMGIO_LINUX', build_machine.system() == 'linux')
-cd.set('IMGIO_WITH_LIBPNG', dep_png.found())
+cd.set('IMGIO_WITH_PNG', dep_png.found())
 cd.set('IMGIO_WITH_TURBOJPEG', dep_turbojpeg.found())
 cd.set('IMGIO_WITH_WEBP', dep_webp.found())
 cd.set('IMGIO_WITH_EXR', with_exr)
+cd.set('IMGIO_WITH_ZSTD', dep_zstd.found())
 subdir('include/imgio')
 
-deps = [
-	dep_dlg,
-	dep_nytl,
-	dep_zlib,
-]
 inc = include_directories('include')
 
 common_args = [

@@ -9,6 +9,10 @@
 // https://zlib.net/zlib_how.html
 #include <zlib.h>
 
+#ifdef IMGIO_WITH_ZSTD
+#include <zstd.h>
+#endif // IMGIO_WITH_ZSTD
+
 // source: https://github.khronos.org/KTX-Specification/
 
 namespace imgio {
@@ -29,9 +33,12 @@ struct Ktx2Header {
 	u32 dfdByteLength;
 	u32 kvdByteOffset;
 	u32 kvdByteLength;
-	u32 sgdByteOffset;
-	u32 sgdByteLength;
+	// u64 but we have to keep alignment of the struct to 4 bytes
+	u32 sgdByteOffset[2];
+	u32 sgdByteLength[2];
 };
+
+static_assert(sizeof(Ktx2Header) == 4 * 13 + 8 * 2);
 
 struct Ktx2LevelInfo {
 	u64 offset;
@@ -47,11 +54,13 @@ public:
 	u32 layerCount_;
 	std::vector<Ktx2LevelInfo> levels_;
 	u64 initialOffset_;
-	bool zlib_ {};
+	u32 supercompression_ {};
 	mutable std::unique_ptr<Read> stream_;
 	mutable std::vector<std::byte> tmpData_;
+	mutable std::vector<std::byte> tmpCompressed_;
 
-	// when zlib-compressed
+	// Used when super-compressed and each level has more than one layer.
+	// To avoid decompressing a level multiple times.
 	mutable std::vector<std::vector<std::byte>> decodedLevels_;
 
 public:
@@ -70,51 +79,96 @@ public:
 		return faces_ == 6u;
 	}
 
-	nytl::Span<const std::byte> read(unsigned mip, unsigned layer) const override {
-		if(zlib_) {
-			if(decodedLevels_[mip].empty()) {
-				auto address = this->offset(mip, layer);
-				stream_->seek(address);
+	bool cacheLevels() const {
+		return supercompression_ != 0u && layers() > 1;
+	}
 
-				auto& declvl = decodedLevels_[mip];
-				declvl.resize(levels_[mip].uncompressedLength);
+	bool decompressLevel(WriteBuf dst, unsigned mip) const {
+		auto address = this->offset(mip, 0u);
+		stream_->seek(address);
 
-				// TODO: could use custom, streamed, impl that does
-				// not need tmpData_
-				tmpData_.resize(levels_[mip].length);
-				stream_->read(tmpData_.data(), tmpData_.size());
+		auto& lvl = levels_[mip];
+		auto& tmp = tmpCompressed_;
+		tmp.resize(lvl.length);
+		stream_->read(tmp.data(), tmp.size());
+		dlg_assert(dst.size() == lvl.uncompressedLength);
 
-				uLongf dstLen = declvl.size();
-				auto res = uncompress(reinterpret_cast<unsigned char*>(declvl.data()), &dstLen,
-					reinterpret_cast<unsigned char*>(tmpData_.data()), tmpData_.size());
-				dlg_assert(res == Z_OK);
-				dlg_assert(dstLen == declvl.size());
+		if (supercompression_ == 3u) { // zlib
+			uLongf dstLen = lvl.uncompressedLength;
+			auto res = uncompress(reinterpret_cast<unsigned char*>(dst.data()), &dstLen,
+				reinterpret_cast<unsigned char*>(tmp.data()), tmp.size());
+			dlg_assert(res == Z_OK);
+			return res == Z_OK;
+		}
+
+#ifdef IMGIO_WITH_ZSTD
+		if (supercompression_ == 2) { // zstd
+			auto ret = ZSTD_decompress(
+				dst.data(), dst.size(),
+				tmp.data(), tmp.size());
+			if (ret != dst.size()) {
+				const char* error = "<none>";
+				if (ZSTD_isError(ret)) {
+					error = ZSTD_getErrorName(ret);
+				}
+				dlg_error("Decompress failed: {} (error: {}), "
+					"lvl.length={}, lvl.uncompressedLength={}, first bytes={} {} {} {}",
+					ret, error, lvl.length, lvl.uncompressedLength,
+					u8(tmp[0]), u8(tmp[1]), u8(tmp[2]), u8(tmp[3]));
+				return false;
 			}
 
-			auto fs = faceSize(mip);
-			return nytl::bytes(decodedLevels_[mip]).subspan(layer * fs, fs);
-		} else {
+			return true;
+		}
+#endif // IRO_WITH_ZSTD
+
+		dlg_error("Unsupported supercompression {}", supercompression_);
+		return false;
+	}
+
+	nytl::Span<const std::byte> read(unsigned mip, unsigned layer) const override {
+		if (!cacheLevels()) {
 			tmpData_.resize(faceSize(mip));
-			read(tmpData_, mip, layer);
+			this->read(tmpData_, mip, layer);
 			return tmpData_;
 		}
+
+		// compressed & multiple layers: need to cache level
+		if(decodedLevels_[mip].empty()) {
+			auto& declvl = decodedLevels_[mip];
+			declvl.resize(levels_[mip].uncompressedLength);
+			if (!decompressLevel(declvl, mip)) {
+				return {};
+			}
+		}
+
+		auto fs = faceSize(mip);
+		dlg_assert(decodedLevels_[mip].size() == layers() * fs);
+		return nytl::bytes(decodedLevels_[mip]).subspan(layer * fs, fs);
 	}
 
 	u64 read(nytl::Span<std::byte> data, unsigned mip, unsigned layer) const override {
-		if(zlib_) {
-			auto buf = read(mip, layer);
-			dlg_assert(buf.size() <= data.size());
-			std::memcpy(data.data(), buf.data(), std::min(buf.size(), data.size()));
-			return buf.size();
-		} else {
-			auto byteSize = this->faceSize(mip);
-			dlg_assert(u64(data.size()) >= byteSize);
+		auto byteSize = this->faceSize(mip);
+		dlg_assert(u64(data.size()) >= byteSize);
 
+		if (!supercompression_) {
 			auto address = this->offset(mip, layer);
 			stream_->seek(address);
 			stream_->read(data.data(), byteSize);
 			return byteSize;
 		}
+
+		if (layers() == 1) {
+			dlg_assert(layer == 0u);
+			if (!decompressLevel(data, mip)) return 0u;
+			return byteSize;
+		}
+
+		// Need to copy from decompressed level to dst span here
+		auto face = this->read(mip, layer);
+		dlg_assert(face.size() == byteSize);
+		std::memcpy(data.data(), face.data(), face.size());
+		return byteSize;
 	}
 
 	u64 offset(unsigned mip = 0, unsigned layer = 0) const {
@@ -123,10 +177,16 @@ public:
 		dlg_assert(layer < layers());
 
 		auto& lvl = levels_[mip];
-		auto byteSize = this->faceSize(mip);
-		dlg_assert(lvl.uncompressedLength == byteSize * layers());
+		if (supercompression_) {
+			dlg_assert(layer == 0u); // doesn't make sense otherwise
+			return lvl.offset;
+		} else {
+			auto byteSize = this->faceSize(mip);
+			dlg_assert(lvl.length == lvl.uncompressedLength);
+			dlg_assert(lvl.uncompressedLength == byteSize * layers());
 
-		return initialOffset_ + lvl.offset + byteSize * layer;
+			return lvl.offset + byteSize * layer;
+		}
 	}
 };
 
@@ -171,12 +231,21 @@ ReadError loadKtx2(std::unique_ptr<Read>&& stream, Ktx2Reader& reader) {
 		return ReadError::empty;
 	}
 
-	if(header.supercompression == 3) {
-		reader.zlib_ = true;
-		reader.decodedLevels_.resize(header.levelCount);
-	} else if(header.supercompression) {
-		dlg_warn("KTX2 supercompression scheme {} unsupported", header.supercompression);
-		return ReadError::unsupportedFormat;
+	if(header.supercompression) {
+		auto supported = false;
+
+		if(header.supercompression == 3) supported = true;
+#ifdef IMGIO_WITH_ZSTD
+		if (header.supercompression == 2) supported = true;
+#endif // IMGIO_WITH_ZSTD
+
+		if (!supported) {
+			dlg_warn("KTX2 supercompression {} unsupported", header.supercompression);
+			return ReadError::unsupportedFormat;
+		}
+
+		dlg_trace("KTX2 supported supercompression: {}", header.supercompression);
+		reader.supercompression_ = header.supercompression;
 	}
 
 	if(header.faceCount == 0) {
@@ -185,12 +254,23 @@ ReadError loadKtx2(std::unique_ptr<Read>&& stream, Ktx2Reader& reader) {
 	}
 
 	// read index
+	dlg_trace("ktx2 header dfdOffset {}", header.dfdByteOffset);
+	dlg_trace("ktx2 header dfdLength {}", header.dfdByteLength);
+	dlg_trace("ktx2 header kvdByteOffset {}", header.kvdByteOffset);
+	dlg_trace("ktx2 header kvdByteLength {}", header.kvdByteLength);
+	dlg_trace("ktx2 levels {}:", header.levelCount);
+
 	reader.levels_.resize(header.levelCount);
 	for(auto i = 0u; i < header.levelCount; ++i) {
 		if(!stream->readPartial(reader.levels_[i])) {
 			dlg_debug("KTX can't read level index");
 			return ReadError::unexpectedEnd;
 		}
+
+		dlg_trace("{}: offset={}, length={}, uncompressedLength={}", i,
+			reader.levels_[i].offset,
+			reader.levels_[i].length,
+			reader.levels_[i].uncompressedLength);
 	}
 
 	// NOTE: could debug-output key/values as we do in the KTX1 loader.
@@ -269,8 +349,10 @@ WriteError writeKtx2Throw(Write& write, const ImageProvider& img, bool useZlib) 
 	// TODO: we probably *have* to do the dfd thing per spec.
 	header.dfdByteOffset = 0u;
 	header.dfdByteLength = 0u;
-	header.sgdByteOffset = 0u;
-	header.sgdByteLength = 0u;
+	header.sgdByteOffset[0] = 0u;
+	header.sgdByteOffset[1] = 0u;
+	header.sgdByteLength[0] = 0u;
+	header.sgdByteLength[1] = 0u;
 	header.kvdByteLength = 0u;
 	header.kvdByteOffset = 0u;
 
