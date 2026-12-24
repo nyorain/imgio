@@ -3,12 +3,14 @@
 #include <imgio/fwd.hpp>
 #include <imgio/format.hpp>
 #include <imgio/config.hpp>
-#include <nytl/span.hpp>
 #include <nytl/stringParam.hpp>
 #include <nytl/vec.hpp>
 #include <memory>
+#include <span>
 
 namespace imgio {
+
+using std::span;
 
 /// Provides information and data of an image.
 /// Abstraction allows to load/save/copy images as flexibly as possible.

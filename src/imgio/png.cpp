@@ -30,7 +30,7 @@ public:
 	Vec3ui size() const noexcept override { return {size_.x, size_.y, 1u}; }
 	Format format() const noexcept override { return format_; }
 
-	u64 read(nytl::Span<std::byte> data, unsigned mip, unsigned layer) const override {
+	u64 read(span<std::byte> data, unsigned mip, unsigned layer) const override {
 		dlg_assert(mip == 0);
 		dlg_assert(layer == 0);
 
@@ -54,7 +54,7 @@ public:
 		return byteSize;
 	}
 
-	nytl::Span<const std::byte> read(unsigned mip, unsigned layer) const override {
+	span<const std::byte> read(unsigned mip, unsigned layer) const override {
 		auto byteSize = size_.x * size_.y * formatElementSize(format());
 		tmpData_.resize(byteSize);
 		auto res = read(tmpData_, mip, layer);

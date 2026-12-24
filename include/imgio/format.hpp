@@ -2,8 +2,8 @@
 
 #include <imgio/fwd.hpp>
 #include <nytl/vec.hpp>
-#include <nytl/span.hpp>
 #include <nytl/flags.hpp>
+#include <span>
 
 namespace imgio {
 
@@ -321,10 +321,10 @@ Vec3f e5b9g9r9ToRgb(u32 e5r9g9b9);
 // - No multiple formats
 // - No block-compressed formats
 // - No support for Format::b10g11r11UfloatPack32
-Vec4d read(Format srcFormat, span<const std::byte>& src);
-void write(Format dstFormat, span<std::byte>& dst, const Vec4d& color);
-void convert(Format dstFormat, span<std::byte>& dst,
-		Format srcFormat, span<const std::byte>& src);
+Vec4d read(Format srcFormat, std::span<const std::byte>& src);
+void write(Format dstFormat, std::span<std::byte>& dst, const Vec4d& color);
+void convert(Format dstFormat, std::span<std::byte>& dst,
+		Format srcFormat, std::span<const std::byte>& src);
 
 // does the correct conversion, no pow(2.2) approximation
 double linearToSRGB(double linear);

@@ -1,7 +1,6 @@
 #include <imgio/image.hpp>
 #include <imgio/stream.hpp>
 #include <imgio/format.hpp>
-#include <nytl/span.hpp>
 #include <nytl/scope.hpp>
 #include <dlg/dlg.hpp>
 #include <turbojpeg.h>

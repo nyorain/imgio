@@ -126,7 +126,7 @@ public:
 		return false;
 	}
 
-	nytl::Span<const std::byte> read(unsigned mip, unsigned layer) const override {
+	std::span<const std::byte> read(unsigned mip, unsigned layer) const override {
 		if (!cacheLevels()) {
 			tmpData_.resize(faceSize(mip));
 			this->read(tmpData_, mip, layer);
@@ -147,7 +147,7 @@ public:
 		return nytl::bytes(decodedLevels_[mip]).subspan(layer * fs, fs);
 	}
 
-	u64 read(nytl::Span<std::byte> data, unsigned mip, unsigned layer) const override {
+	u64 read(std::span<std::byte> data, unsigned mip, unsigned layer) const override {
 		auto byteSize = this->faceSize(mip);
 		dlg_assert(u64(data.size()) >= byteSize);
 

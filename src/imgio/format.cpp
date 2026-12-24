@@ -114,7 +114,6 @@ Vec4d srgbToLinear(Vec4d v) {
 struct FormatReader {
 	template<std::size_t N, typename T, u32 Fac, bool SRGB>
 	static void call(span<const std::byte>& src, Vec4d& dst) {
-		using nytl::vec::operators::operator/;
 		auto ret = read<Vec<N, T>>(src);
 		// TODO: strictly speaking we have to clamp for normed formats
 		// (so that we can't ever get 1.0..01 for SNORM formats)
@@ -173,7 +172,6 @@ struct FormatReader {
 
 		// TODO: strictly speaking we have to clamp for normed formats
 		// (so that we can't ever get 1.0..01 for SNORM formats)
-		using nytl::vec::operators::operator/;
 
 		if constexpr(SRGB) {
 			static_assert(!Signed && Norm);

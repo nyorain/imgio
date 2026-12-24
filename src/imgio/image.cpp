@@ -503,6 +503,7 @@ std::unique_ptr<ImageProvider> loadImageLayers(
 		} else {
 			// Make sure that this image has the same properties as the
 			// other images
+			using namespace nytl::fullcmp;
 			auto isize = provider->size();
 			if(isize != ret->size_) {
 				dlg_error("LayeredImageProvider: Image layer has different size:"

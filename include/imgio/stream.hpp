@@ -3,14 +3,16 @@
 #include <imgio/fwd.hpp>
 #include <imgio/file.hpp>
 #include <nytl/bytes.hpp>
-#include <nytl/span.hpp>
-#include <type_traits>
+#include <algorithm>
 #include <stb_image.h>
 #include <cstring>
 #include <stdexcept>
 #include <type_traits>
+#include <span>
 
 namespace imgio {
+
+using std::span;
 
 class Seek {
 public:

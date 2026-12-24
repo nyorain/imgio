@@ -135,13 +135,13 @@ public:
 		return faces_ == 6u;
 	}
 
-	nytl::Span<const std::byte> read(unsigned mip, unsigned layer) const override {
+	span<const std::byte> read(unsigned mip, unsigned layer) const override {
 		tmpData_.resize(faceSize(mip));
 		read(tmpData_, mip, layer);
 		return tmpData_;
 	}
 
-	u64 read(nytl::Span<std::byte> data, unsigned mip, unsigned layer) const override {
+	u64 read(span<std::byte> data, unsigned mip, unsigned layer) const override {
 		auto byteSize = this->faceSize(mip);
 		dlg_assert(u64(data.size()) >= byteSize);
 

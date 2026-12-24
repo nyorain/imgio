@@ -23,7 +23,7 @@ public:
 	unsigned layers() const noexcept override { return 1u; }
 	bool cubemap() const noexcept override { return false; }
 
-	nytl::Span<const std::byte> read(unsigned mip, unsigned layer) const override {
+	span<const std::byte> read(unsigned mip, unsigned layer) const override {
 		dlg_assert(mip == 0u);
 		dlg_assert(layer == 0u);
 		tmpData_.resize(width_ * height_ * 4);
@@ -31,7 +31,7 @@ public:
 		return tmpData_;
 	}
 
-	u64 read(nytl::Span<std::byte> data, unsigned mip, unsigned layer) const override {
+	u64 read(span<std::byte> data, unsigned mip, unsigned layer) const override {
 		(void) mip;
 		(void) layer;
 		dlg_assert(data.size() >= 4 * width_ * height_);

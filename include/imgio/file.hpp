@@ -1,17 +1,18 @@
 #pragma once
 
 #include <imgio/fwd.hpp>
-#include <nytl/span.hpp>
 #include <nytl/stringParam.hpp>
 #include <string_view>
 #include <vector>
 #include <memory>
+#include <span>
 #include <cstdio>
 #include <filesystem>
 
 namespace imgio {
 
 namespace fs = std::filesystem;
+using std::span;
 
 /// Reads the file at the given filepath and returns a raw buffer with its contents.
 /// binary: Specifies whether the file should be read in binary mode.
