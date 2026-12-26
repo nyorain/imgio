@@ -97,6 +97,7 @@ src = files(
 	'src/imgio/stream.cpp',
 	'src/imgio/file.cpp',
 	'src/imgio/image.cpp',
+	'src/imgio/dds.cpp',
 	'src/imgio/ktx.cpp',
 	'src/imgio/ktx2.cpp',
 	'src/imgio/f16.cpp',

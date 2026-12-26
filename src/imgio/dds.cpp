@@ -4,7 +4,6 @@
 #include <imgio/format.hpp>
 #include <dlg/dlg.hpp>
 #include <memory>
-#include "../format_utils.h"
 
 namespace imgio {
 
@@ -38,8 +37,6 @@ typedef enum DDSC_FLAGS2 {
 	DDSCAPS2_CUBEMAP_NEGATIVEZ	= 0x8000,
 	DDSCAPS2_VOLUME				= 0x200000
 } DDSC_FLAGS2;
-
-
 
 // pixel format dwFlags
 typedef enum DDPF_FLAGS {
@@ -262,138 +259,138 @@ typedef struct DDS_HEADER {
 	uint32_t			dwReserved2;
 } DDS_HEADER;
 
-constexpr VkFormat dxgiFormatMap[] = {
-	VK_FORMAT_UNDEFINED,
+constexpr Format dxgiFormatMap[] = {
+	Format::undefined,
 
-	VK_FORMAT_R32G32B32A32_UINT,
-	VK_FORMAT_R32G32B32A32_SFLOAT,
-	VK_FORMAT_R32G32B32A32_UINT,
-	VK_FORMAT_R32G32B32A32_SINT,
+	Format::r32g32b32a32Uint,
+	Format::r32g32b32a32Sfloat,
+	Format::r32g32b32a32Uint,
+	Format::r32g32b32a32Sint,
 
-	VK_FORMAT_R32G32B32_UINT,
-	VK_FORMAT_R32G32B32_SFLOAT,
-	VK_FORMAT_R32G32B32_UINT,
-	VK_FORMAT_R32G32B32_SINT,
+	Format::r32g32b32Uint,
+	Format::r32g32b32Sfloat,
+	Format::r32g32b32Uint,
+	Format::r32g32b32Sint,
 
-	VK_FORMAT_R16G16B16A16_UINT,
-	VK_FORMAT_R16G16B16A16_SFLOAT,
-	VK_FORMAT_R16G16B16A16_UNORM,
-	VK_FORMAT_R16G16B16A16_UINT,
-	VK_FORMAT_R16G16B16A16_SNORM,
-	VK_FORMAT_R16G16B16A16_SINT,
+	Format::r16g16b16a16Uint,
+	Format::r16g16b16a16Sfloat,
+	Format::r16g16b16a16Unorm,
+	Format::r16g16b16a16Uint,
+	Format::r16g16b16a16Snorm,
+	Format::r16g16b16a16Sint,
 
-	VK_FORMAT_R32G32_UINT,
-	VK_FORMAT_R32G32_SFLOAT,
-	VK_FORMAT_R32G32_UINT,
-	VK_FORMAT_R32G32_SINT,
+	Format::r32g32Uint,
+	Format::r32g32Sfloat,
+	Format::r32g32Uint,
+	Format::r32g32Sint,
 
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_R32G8X24_TYPELESS
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_D32_FLOAT_S8X24_UINT
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_X32_TYPELESS_G8X24_UINT
+	Format::undefined, // DXGI_FORMAT_R32G8X24_TYPELESS
+	Format::undefined, // DXGI_FORMAT_D32_FLOAT_S8X24_UINT
+	Format::undefined, // DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS
+	Format::undefined, // DXGI_FORMAT_X32_TYPELESS_G8X24_UINT
 
-	VK_FORMAT_A2B10G10R10_UINT_PACK32,
-	VK_FORMAT_A2B10G10R10_UNORM_PACK32,
-	VK_FORMAT_A2B10G10R10_UINT_PACK32,
+	Format::a2b10g10r10UintPack32,
+	Format::a2b10g10r10UnormPack32,
+	Format::a2b10g10r10UintPack32,
 
-	VK_FORMAT_B10G11R11_UFLOAT_PACK32,
+	Format::b10g11r11UfloatPack32,
 
-	VK_FORMAT_R8G8B8A8_UINT,
-	VK_FORMAT_R8G8B8A8_UNORM,
-	VK_FORMAT_R8G8B8A8_SRGB,
-	VK_FORMAT_R8G8B8A8_UINT,
-	VK_FORMAT_R8G8B8A8_SNORM,
-	VK_FORMAT_R8G8B8A8_SINT,
+	Format::r8g8b8a8Uint,
+	Format::r8g8b8a8Unorm,
+	Format::r8g8b8a8Srgb,
+	Format::r8g8b8a8Uint,
+	Format::r8g8b8a8Snorm,
+	Format::r8g8b8a8Sint,
 
-	VK_FORMAT_R16G16_UINT,
-	VK_FORMAT_R16G16_SFLOAT,
-	VK_FORMAT_R16G16_UNORM,
-	VK_FORMAT_R16G16_UINT,
-	VK_FORMAT_R16G16_SNORM,
-	VK_FORMAT_R16G16_SINT,
+	Format::r16g16Uint,
+	Format::r16g16Sfloat,
+	Format::r16g16Unorm,
+	Format::r16g16Uint,
+	Format::r16g16Snorm,
+	Format::r16g16Sint,
 
-	VK_FORMAT_R32_UINT,
-	VK_FORMAT_D32_SFLOAT,
-	VK_FORMAT_R32_SFLOAT,
-	VK_FORMAT_R32_UINT,
-	VK_FORMAT_R32_SINT,
+	Format::r32Uint,
+	Format::d32Sfloat,
+	Format::r32Sfloat,
+	Format::r32Uint,
+	Format::r32Sint,
 
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_R24G8_TYPELESS
-	VK_FORMAT_D24_UNORM_S8_UINT,
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_R24_UNORM_X8_TYPELESS
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_X24_TYPELESS_G8_UINT
+	Format::undefined, // DXGI_FORMAT_R24G8_TYPELESS
+	Format::d24UnormS8Uint,
+	Format::undefined, // DXGI_FORMAT_R24_UNORM_X8_TYPELESS
+	Format::undefined, // DXGI_FORMAT_X24_TYPELESS_G8_UINT
 
-	VK_FORMAT_R8G8_UINT,
-	VK_FORMAT_R8G8_UNORM,
-	VK_FORMAT_R8G8_UINT,
-	VK_FORMAT_R8G8_SNORM,
-	VK_FORMAT_R8G8_SINT,
+	Format::r8g8Uint,
+	Format::r8g8Unorm,
+	Format::r8g8Uint,
+	Format::r8g8Snorm,
+	Format::r8g8Sint,
 
-	VK_FORMAT_R16_UINT,
-	VK_FORMAT_R16_SFLOAT,
-	VK_FORMAT_D16_UNORM,
-	VK_FORMAT_R16_UNORM,
-	VK_FORMAT_R16_UINT,
-	VK_FORMAT_R16_SNORM,
-	VK_FORMAT_R16_SINT,
+	Format::r16Uint,
+	Format::r16Sfloat,
+	Format::d16Unorm,
+	Format::r16Unorm,
+	Format::r16Uint,
+	Format::r16Snorm,
+	Format::r16Sint,
 
-	VK_FORMAT_R8_UINT,
-	VK_FORMAT_R8_UNORM,
-	VK_FORMAT_R8_UINT,
-	VK_FORMAT_R8_SNORM,
-	VK_FORMAT_R8_SINT,
+	Format::r8Uint,
+	Format::r8Unorm,
+	Format::r8Uint,
+	Format::r8Snorm,
+	Format::r8Sint,
 
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_A8_UNORM
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_R1_UNORM
-	VK_FORMAT_E5B9G9R9_UFLOAT_PACK32,
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_R8G8_B8G8_UNORM
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_G8R8_G8B8_UNORM
+	Format::undefined, // DXGI_FORMAT_A8_UNORM
+	Format::undefined, // DXGI_FORMAT_R1_UNORM
+	Format::e5b9g9r9UfloatPack32,
+	Format::undefined, // DXGI_FORMAT_R8G8_B8G8_UNORM
+	Format::undefined, // DXGI_FORMAT_G8R8_G8B8_UNORM
 
-	VK_FORMAT_BC1_RGBA_UNORM_BLOCK,
-	VK_FORMAT_BC1_RGBA_UNORM_BLOCK,
-	VK_FORMAT_BC1_RGBA_SRGB_BLOCK,
+	Format::bc1RgbaUnormBlock,
+	Format::bc1RgbaUnormBlock,
+	Format::bc1RgbaSrgbBlock,
 
-	VK_FORMAT_BC2_UNORM_BLOCK,
-	VK_FORMAT_BC2_UNORM_BLOCK,
-	VK_FORMAT_BC2_SRGB_BLOCK,
+	Format::bc2UnormBlock,
+	Format::bc2UnormBlock,
+	Format::bc2SrgbBlock,
 
-	VK_FORMAT_BC3_UNORM_BLOCK,
-	VK_FORMAT_BC3_UNORM_BLOCK,
-	VK_FORMAT_BC3_SRGB_BLOCK,
+	Format::bc3UnormBlock,
+	Format::bc3UnormBlock,
+	Format::bc3SrgbBlock,
 
-	VK_FORMAT_BC4_UNORM_BLOCK,
-	VK_FORMAT_BC4_UNORM_BLOCK,
-	VK_FORMAT_BC4_SNORM_BLOCK,
+	Format::bc4UnormBlock,
+	Format::bc4UnormBlock,
+	Format::bc4SnormBlock,
 
-	VK_FORMAT_BC5_UNORM_BLOCK,
-	VK_FORMAT_BC5_UNORM_BLOCK,
-	VK_FORMAT_BC5_SNORM_BLOCK,
+	Format::bc5UnormBlock,
+	Format::bc5UnormBlock,
+	Format::bc5SnormBlock,
 
-	VK_FORMAT_R5G6B5_UNORM_PACK16,
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_B5G5R5A1_UNORM
+	Format::r5g6b5UnormPack16,
+	Format::undefined, // DXGI_FORMAT_B5G5R5A1_UNORM
 
-	VK_FORMAT_B8G8R8A8_UNORM,
-	VK_FORMAT_B8G8R8A8_UNORM,
-	VK_FORMAT_UNDEFINED, // DXGI_FORMAT_R10G10B10_XR_BIAS_A2_UNORM
+	Format::b8g8r8a8Unorm,
+	Format::b8g8r8a8Unorm,
+	Format::undefined, // DXGI_FORMAT_R10G10B10_XR_BIAS_A2_UNORM
 
-	VK_FORMAT_B8G8R8A8_UINT,
-	VK_FORMAT_B8G8R8A8_SRGB,
-	VK_FORMAT_B8G8R8A8_UINT,
-	VK_FORMAT_B8G8R8A8_SRGB,
+	Format::b8g8r8a8Uint,
+	Format::b8g8r8a8Srgb,
+	Format::b8g8r8a8Uint,
+	Format::b8g8r8a8Srgb,
 
-	VK_FORMAT_BC6H_SFLOAT_BLOCK,
-	VK_FORMAT_BC6H_UFLOAT_BLOCK,
-	VK_FORMAT_BC6H_SFLOAT_BLOCK,
+	Format::bc6hSfloatBlock,
+	Format::bc6hUfloatBlock,
+	Format::bc6hSfloatBlock,
 
-	VK_FORMAT_BC7_UNORM_BLOCK,
-	VK_FORMAT_BC7_UNORM_BLOCK,
-	VK_FORMAT_BC7_SRGB_BLOCK,
+	Format::bc7UnormBlock,
+	Format::bc7UnormBlock,
+	Format::bc7SrgbBlock,
 };
 
-static_assert(dxgiFormatMap[DXGI_FORMAT_R16G16_TYPELESS] == VK_FORMAT_R16G16_UINT);
-static_assert(dxgiFormatMap[DXGI_FORMAT_R32_SINT] == VK_FORMAT_R32_SINT);
-static_assert(dxgiFormatMap[DXGI_FORMAT_R16_SINT] == VK_FORMAT_R16_SINT);
-static_assert(dxgiFormatMap[DXGI_FORMAT_BC7_UNORM_SRGB] == VK_FORMAT_BC7_SRGB_BLOCK);
+static_assert(dxgiFormatMap[DXGI_FORMAT_R16G16_TYPELESS] == Format::r16g16Uint);
+static_assert(dxgiFormatMap[DXGI_FORMAT_R32_SINT] == Format::r32Sint);
+static_assert(dxgiFormatMap[DXGI_FORMAT_R16_SINT] == Format::r16Sint);
+static_assert(dxgiFormatMap[DXGI_FORMAT_BC7_UNORM_SRGB] == Format::bc7SrgbBlock);
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -528,7 +525,7 @@ ReadError loadDDS(std::unique_ptr<Read>&& stream, DDSReader& reader) {
 			return ReadError::cantRepresent;
 		}
 
-		reader.format_ = static_cast<Format>(dxgiFormatMap[dxt10.dxgiFormat]);
+		reader.format_ = dxgiFormatMap[dxt10.dxgiFormat];
 		if (reader.format_ == Format::undefined) {
 			dlg_error("DDS: unsupported format {}", int(dxt10.dxgiFormat));
 			return ReadError::cantRepresent;
