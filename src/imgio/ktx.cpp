@@ -284,7 +284,7 @@ ReadError loadKtx(std::unique_ptr<Read>&& stream, KtxReader& reader) {
 		// In this case the file was written in non-native endianess
 		// we could support it but that will be a lot of work
 		// Just error out for now
-		dlg_debug("KTX invalid endianess: {}{}", std::hex, header.endianness);
+		dlg_debug("KTX invalid endianess: {:x}", header.endianness);
 		return ReadError::invalidEndianess;
 	}
 
@@ -320,7 +320,7 @@ ReadError loadKtx(std::unique_ptr<Read>&& stream, KtxReader& reader) {
 	auto glFormat = GLInternalFormat(header.glInternalFormat);
 	reader.format_ = vulkanFromGLFormat(glFormat);
 	if(reader.format_ == Format::undefined) {
-		dlg_warn("unsupported ktx format: {}", glFormat);
+		dlg_warn("unsupported ktx format: {:x}", u32(glFormat));
 		return ReadError::unsupportedFormat;
 	}
 
